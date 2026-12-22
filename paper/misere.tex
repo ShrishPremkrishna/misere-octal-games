@@ -1,0 +1,397 @@
+\documentclass[10pt]{amsart}
+\usepackage[letterpaper,hmargin=1.1in,vmargin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amssymb,tikz,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The misere octal games 0.54 and 0.145},pdfauthor={Shrish Premkrishna}}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\g}[1]{\textbf{0.#1}}
+\newcommand{\X}{\mathsf X}
+\newcommand{\Y}{\mathsf Y}
+\newcommand{\la}{\mathsf a}
+\newcommand{\lb}{\mathsf b}
+\newcommand{\lc}{\mathsf c}
+\newcommand{\e}{\mathsf e}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\om}{o^-}
+\newcommand{\cell}{.115cm}
+\renewcommand{\labelenumi}{(\roman{enumi})}
+
+\title[The misère octal games 0.54 and 0.145]{The misère octal games 0.54 and 0.145}
+\author{Shrish Premkrishna}
+\date{December 22, 2026}
+\subjclass[2020]{Primary 91A46; Secondary 91A05}
+\keywords{Octal game, misère play, misère quotient, algebraic periodicity}
+\thanks{Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International}.}
+
+\begin{document}
+\begin{abstract}
+We give a rule that decides who wins any position of the octal games \g{54} and \g{145} when the player who makes the last move loses. Plambeck and Siegel expected \g{54} to have an infinite misère quotient, with a structure more complicated than in the examples they could solve, and saw similar behavior in \g{145}. Liang observed in computations that these two are exceptions to a definition of algebraic periodicity that appears to fit the other examples. The rule shows that both misère quotients are infinite, and that neither game satisfies Liang's definition, whatever the parameters. But the periods $7$ and $9$ do work, with explicit bounds, as soon as all heaps except the two largest are bounded. This leads to a notion of weak algebraic periodicity that includes both games, which is one answer to a question of Liang. The proof can be checked by hand. All theorems have been formally verified in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+The game \g{54} is played with heaps of counters. A move is to choose a heap, to take away one or two counters from it, and to divide what is left of this heap into two smaller heaps. One may also take away a heap that consists of a single counter. In \g{145} a move takes away two or three counters and divides the rest of the heap into two, or it takes away a whole heap of one or three counters. The digits of the name encode these rules. Two players move in turn. In \emph{normal play} the player who makes the last move wins. We study \emph{misère play}, where this player loses. So a player who has no move wins.
+
+In normal play one can replace every heap by a number, its nim-value, and a position is lost for the player to move if and only if the nim-sum of these numbers is zero. For \g{54} the sequence of nim-values has period~$7$, and this settles the game. In misère play there is no such theory, and even very simple games can be hard. Plambeck and Siegel~\cite{Pl,PS} introduced the \emph{misère quotient} as a substitute. It is the commutative monoid of all positions, where two positions $G$ and $H$ are identified if $G+T$ and $H+T$ have the same outcome for all positions~$T$. If it is finite, then a finite table, together with the image of each heap, settles the game.
+
+Sometimes the quotient is infinite but still seems to follow a regular pattern. Plambeck and Siegel call this \emph{algebraic periodicity}. They settled \g{26} and \textbf{4.7}, whose solutions go back to Allemang~\cite{Al}, and they give nine further examples, the first two of which are \g{54} and \g{145}. For \g{54} Allemang~\cite[p.~45]{Al} described a table of values for the heaps that repeats with period~$7$; see also~\cite{Al2}. Our letters in Section~\ref{sec:rule} are close to the entries of this table, but we also compare the sizes of some heaps. Plambeck and Siegel~\cite[Section~A.3]{PS} revisit \g{54} and list it among the unsolved games. They say that it appears to be algebraic periodic with an infinite misère quotient, that this quotient seems to be more complicated than those of \g{26} and \textbf{4.7}, and that \g{145} exhibits similar, but not identical, behavior.
+
+Two of the open problems in the lecture notes of Siegel~\cite[p.~201]{Si} concern this. One is to prove the solution for \g{54} that algebraic periodicity suggests. The other is to find a general definition of algebraic periodicity, with a theorem that yields the misère quotient. For the first problem we contribute the outcome of every position, but we do not describe the quotient.
+
+A precise definition of algebraic periodicity was proposed by Liang~\cite{L1}. We state it in Section~\ref{sec:period}. According to Liang's computations it appears to fit the other examples of~\cite{PS}, but not \g{54} and \g{145}, where a small number of ``interference positions'' break the pattern, in regions that ``seem to be unbounded''. This led to two questions.
+\begin{itemize}
+\item \cite[Problem~3.4]{L1}: ``Can one define a notion of `weak algebraic periodicity' that encompasses the two exceptional cases 0.145 and 0.54?''
+\item \cite[Open Problem~6.4]{L2}: ``Determine whether the `weak algebraic periodicity' of~\cite{L1} for 0.145 and 0.54 is genuine, or likewise an artefact of a too small pre-period---given that, for the four quaternary games, all slices are exactly algebraically periodic once the pre-period is large.''
+\end{itemize}
+
+In this paper we determine the outcome of every position of the two games. The rule is stated in Section~\ref{sec:rule}, and one can play by it. It mostly agrees with normal play. The exceptions depend on the heaps whose size is a multiple of $7$ in \g{54} or of $9$ in \g{145}, on those that have $3$ or $4$ counters more than such a multiple, and on how close a few of their sizes are. Hence one has to compare heaps of unbounded size, and this is the reason for the interference. We deduce the following in Section~\ref{sec:period}.
+\begin{enumerate}
+\item The misère quotients of \g{54} and \g{145} are infinite.
+\item Neither game is algebraically periodic in the sense of \cite[Definition~2.2]{L2}, for any periods and pre-periods.
+\item If all heaps except the one or two largest have at most $M$ counters, then these games are periodic from an explicit bound on, which depends on $M$. The period is $7$ for \g{54} and $9$ for \g{145}.
+\item This gives a natural notion of weak algebraic periodicity. It includes all games that are algebraically periodic in the sense of \cite[Definition~2.2]{L2} and also \g{54} and \g{145}, but not misère Nim.
+\end{enumerate}
+So the last item is an answer to Problem~3.4. It is not the only possible one, since the problem asks for a definition. In Section~\ref{sec:period} we also explain what (ii) and (iii) say about Open Problem~6.4. We do not describe the misère quotients by generators and relations, and we prove nothing about the other examples of~\cite{PS}.
+
+\subsection*{Related work}
+Rules for all positions, and proofs that a quotient is infinite, are known for other octal games in which heaps can be divided. The solutions of \g{26} and \textbf{4.7} were mentioned above. Budnitz~\cite{Bu} gives the outcome of all positions of \g{734} and \g{735}, where \g{734} is one of the examples of~\cite{PS}. It is also proved there that both games satisfy \cite[Definition~2.2]{L2}, with $(p_1,t_1,p_2,t_2)=(4,4,0,2)$, and that their misère quotients are infinite. Davis~\cite{D4} gives the outcome of all positions of \g{337} and shows that no choice of parameters satisfies this definition for \g{337}. In this respect \g{54} and \g{145} are like \g{337}, which was treated earlier.
+
+Plambeck and Siegel left open four short games without splitting, \g{3102}, \g{3122}, \g{3123} and \g{3312}, and thought that their quotients are infinite. For \g{3122} Weimerskirch~\cite{W} found an infinite quotient already for the heaps of size at most~$7$. Recently Liang~\cite{L2} proved that the quotients of \g{3102}, \g{3122} and \g{3123} are infinite, for the last two with computer assistance, and gave the outcome of all positions of \g{3102} with two heaps. That the quotient of \g{3312} is infinite was proved by Davis~\cite{D1}, who also determines the outcomes of all its positions with at most four heaps. Davis~\cite{D2,D3} also settled questions of Liang about positions with a few fixed heaps in \g{3102} and \g{3123}, and according to~\cite{L2} a further conjecture there was proved by adam daab. All these are different games, and we do not use the results. But the idea to fix all but two heaps, which is behind (iii), is prominent in~\cite{L2}. For \g{54} and \g{145} we found no earlier proof of the results given here.
+
+\section{The rule}\label{sec:rule}
+
+We treat both games together. Put
+\[
+ r=3,\quad D=7,\quad d=0\quad\text{for \g{54}},\qquad\qquad r=4,\quad D=9,\quad d=1\quad\text{for \g{145}} .
+\]
+So $D=2r+1$ and $d=r-3$. In both games a move takes $r-2$ or $r-1$ counters from a heap and divides the rest into two nonempty heaps, or it takes a whole heap of one counter, or of three counters if $r=4$. Positions are finite collections of nonempty heaps. As usual $\PP$ is the set of positions that are lost for the player to move, and $\NN$ is the set of the others. In misère play a position is in $\PP$ if and only if there is a move and all moves lead to~$\NN$.
+
+We give a letter to each heap. Write its size as $kD+j$ with $0\le j<D$. The first line that applies gives the letter.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+heap of size $kD+j$ & letter\\
+\midrule
+the size is $2$ & $\e$\\
+$j=0$ & $\X_k$\\
+$j>r$ & $\lb$\\
+$k=0$, or $k=1$ and $j\le r-2$ & $\la$\\
+$j=r$ & $\Y_k$\\
+otherwise & $\lc$\\
+\bottomrule
+\end{tabular}
+\end{center}
+So $\X_k$ has $kD$ counters and $\Y_k$ has $kD+r$ counters, always with $k\ge1$. We call $k$ the index. The letters of the first heaps are as follows, and from then on $\X\,\lc\cdots\lc\,\Y\,\lb\cdots\lb$ repeats with increasing indices.
+\begin{center}\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{r@{\quad}*{22}{c}}
+size&1&2&3&4&5&6&7&8&9&10&11&12&13&14&15&16&17&18&19&20&21&22\\
+\midrule
+\g{54}&$\la$&$\e$&$\la$&$\lb$&$\lb$&$\lb$&$\X_1$&$\la$&$\lc$&$\Y_1$&$\lb$&$\lb$&$\lb$&$\X_2$&$\lc$&$\lc$&$\Y_2$&$\lb$&$\lb$&$\lb$&$\X_3$&$\lc$\\
+\g{145}&$\la$&$\e$&$\la$&$\la$&$\lb$&$\lb$&$\lb$&$\lb$&$\X_1$&$\la$&$\la$&$\lc$&$\Y_1$&$\lb$&$\lb$&$\lb$&$\lb$&$\X_2$&$\lc$&$\lc$&$\lc$&$\Y_2$
+\end{tabular}
+\end{center}
+
+For a position we use these numbers.
+\begin{itemize}
+\item $n$ is the number of $\X$'s, $p$ is the number of $\la$'s, $\lc$'s and $\Y$'s together, and $q$ is the number of $\lb$'s. The position is \emph{balanced} if $n$, $p$ and $q$ are all even.
+\item $m\ge s$ are the two largest indices of $\Y$'s, counted with multiplicity. If there are fewer than two $\Y$'s, then the missing indices are $0$. The $\Y$'s are \emph{paired} if there are at least two of them and $m\le s+d$.
+\item If $n=2$, then the $\X$'s are \emph{near} if their indices differ by at most $d$, and otherwise \emph{far}. So in \g{54} near means equal.
+\end{itemize}
+
+\begin{theorem}\label{thm:rule}
+A position of \g{54} or \g{145} is in $\PP$ under misère play if and only if one of the following holds.
+\begin{enumerate}
+\item[(P0)] $n=0$, the position is balanced, and there is a $\lb$ or a $\lc$ or the $\Y$'s are paired.
+\item[(P$0'$)] There are only $\la$'s and $\e$'s, and the number of $\la$'s is odd.
+\item[(P1)] $n=1$ with $\X=\X_i$, there is no $\lb$ and no $\lc$, $p$ is odd, and $i>m+d+1$ or $m>\max(i,s)+d$.
+\item[(P2)] $n=2$ with near $\X_i$ and $\X_l$, $l\le i$, the position is balanced, and there is a $\lb$ or a $\lc$ or $m\le\max(l,s)+d$.
+\item[(P$2'$)] $n=2$ with far $\X$'s, and $p$ and $q$ are both odd.
+\item[(P3)] $n\ge3$ and the position is balanced.
+\end{enumerate}
+\end{theorem}
+
+If $i>m+d+1$ in (P1), then we say that $\X_i$ \emph{dominates}. If $m>\max(i,s)+d$, then we say that $\Y_m$ dominates.
+
+\begin{example}\label{ex:first}
+Consider the position $(21,20,14,1)$ of \g{54}. The letters are $\X_3,\lb,\X_2,\la$. Here $d=0$ and the two $\X$'s are far. We have $p=q=1$, so the player to move loses by (P$2'$). Now take $7$ counters from both of the two largest heaps. The position $(14,13,14,1)$ has the letters $\X_2,\lb,\X_2,\la$. The $\X$'s are near, and the position is not balanced. So the player to move wins. One winning move is to take one counter from the heap $13$ and to divide the rest into $10$ and $2$, which have the letters $\Y_1$ and $\e$. Then $n=p=2$, $q=0$, $m=1$ and $s=0$, and the position is in $\PP$ by (P2), because $1\le\max(2,0)$.
+\end{example}
+
+To win from an arbitrary position in $\NN$ one can try all moves, or one can follow the proof in Section~\ref{sec:proof}, which describes a winning move in each case.
+
+In normal play a position of these games is in $\PP$ if and only if it is balanced. We will see this in passing in Section~\ref{sec:proof}. So for $n\ge3$ the misère outcome is the normal one, and for smaller $n$ the theorem lists the deviations.
+
+\section{Periodicity}\label{sec:period}
+
+We derive the consequences of Theorem~\ref{thm:rule}. Write $\om(a_1,\dots,a_n)$ for the misère outcome of a position with heaps $a_1,\dots,a_n$.
+
+\begin{corollary}\label{cor:infinite}
+The misère quotients of \g{54} and \g{145} are infinite. In fact $\X_1,\X_2,\dots$ are pairwise different in the quotient.
+\end{corollary}
+
+\begin{proof}
+Let $i<j$. The position $\X_j+\X_{j+d}$ is in $\PP$ by (P2). In $\X_i+\X_{j+d}$ the two $\X$'s are far and $p=q=0$, so this position is in~$\NN$.
+\end{proof}
+
+The following definition is \cite[Definition~2.2]{L2}. It was first given in \cite[Definition~3.4]{L1}.
+
+\begin{definition}\label{def:ap}
+A game is \emph{algebraically periodic} if there are integers $p_1,p_2\ge0$ and $t_1,t_2\ge1$ such that for all positions $(a_1,\dots,a_n)$ with $a_1\ge a_2\ge\dots\ge a_n$ and $a_1\ge p_1+t_1$ we have
+\begin{enumerate}
+\item $\om(a_1,a_2,\dots,a_n)=\om(a_1-t_1,a_2,\dots,a_n)$ if $a_2<p_2+t_2$, where $a_2=0$ if $n=1$,
+\item $\om(a_1,a_2,a_3,\dots,a_n)=\om(a_1-t_2,a_2-t_2,a_3,\dots,a_n)$ if $a_2\ge p_2+t_2$.
+\end{enumerate}
+\end{definition}
+
+From now on ``algebraically periodic'' always has this precise meaning. The notion in~\cite{PS} is informal, and nothing below contradicts what is said there about \g{54} and \g{145}.
+
+\begin{theorem}\label{thm:notap}
+Let $t\ge1$ and $N\ge0$. In \g{54} and in \g{145} there is a position with at most four heaps $a_1\ge a_2\ge\cdots$, where $a_2\ge N$ and $a_2>t$, such that its outcome changes if $a_1$ and $a_2$ are both reduced by~$t$. In particular neither game is algebraically periodic in the sense of Definition~\ref{def:ap}.
+\end{theorem}
+
+\begin{proof}
+Let $h\ge2D$. By the rule the position $(h+2D,h)$ is in $\PP$ if and only if $h$ is not congruent to $0$ or $r$ modulo~$D$. Indeed, for $h\equiv0$ we get two far $\X$'s with $p=q=0$, for $h\equiv r$ we get two $\Y$'s that are not paired, and otherwise we get two $\lb$'s or two $\lc$'s. Suppose that reducing both heaps by $t$ does not change the outcome for large~$h$. Then the set $\{0,r\}$ of residues modulo $D$ is mapped to itself by $x\mapsto x-t$. If $t\not\equiv0$, this gives $t\equiv r$ and $2t\equiv0$, which is impossible because $D$ is odd. So $t=uD$ with $u\ge1$. For large $k$ consider the position
+\begin{equation}\label{eq:inter}
+ (kD,\ kD-1,\ lD,\ 1)\qquad\text{with } l=k-u-d .
+\end{equation}
+Its letters are $\X_k,\lb,\X_l,\la$. The $\X$'s are far and $p=q=1$, so the position is in $\PP$ by (P$2'$). If we subtract $uD$ from the two largest heaps, then we get the letters $\X_{l+d},\lb,\X_l,\la$. Now the $\X$'s are near, and since $q=1$ the position is in~$\NN$.
+\end{proof}
+
+In these positions the third heap grows with the first two. This is no accident.
+
+\begin{theorem}\label{thm:bounded}
+Let $M\ge0$, and let $T$ be a position of \g{54} or \g{145} in which all heaps have at most $M$ counters. If $a,b\ge D(M+3)$, then
+\[
+ \om(T+a)=\om(T+(a+D))\qquad\text{and}\qquad \om(T+a+b)=\om(T+(a+D)+(b+D)) .
+\]
+\end{theorem}
+
+\begin{proof}
+Adding $D$ to $a$ or $b$ does not change the letter, except that the index of an $\X$ or $\Y$ increases by one. The index of a large heap is at least $M+3$ before and after this, and all indices in $T$ are at most~$M$. The rule compares indices with each other and with $0$, and it only matters whether a difference exceeds $d$ or $d+1$, where $d+1\le2$. For two large heaps the difference of the indices is the same before and after. For a large heap and an index from $T$, or $0$, the difference is at least~$3$ in both cases.
+\end{proof}
+
+The proof shows that $a,b\ge M+3D$ is enough. The number of heaps in $T$ is arbitrary. For $T=(14,1)$ and $T=(28,1)$ one can see the theorem in Figure~\ref{fig:slices}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=\cell,y=\cell]
+\input{figure}
+\end{tikzpicture}
+\caption{The positions $(x,y,14,1)$ and $(x,y,28,1)$ of \g{54} with $1\le x,y\le42$. Those in $\PP$ are black. In both pictures the pattern is invariant under a shift by $(7,7)$ if $x$ and $y$ are large enough. But there are exceptions when $x$ or $y$ is close to the size of the third heap or smaller. They include the circled positions, which are $(14,13,14,1)$ on the left and $(28,27,28,1)$ on the right. For a larger third heap the exceptions are further out.}
+\label{fig:slices}
+\end{figure}
+
+\subsection*{Weak algebraic periodicity}
+Theorem~\ref{thm:bounded} suggests to exchange two quantifiers in Definition~\ref{def:ap}, as follows. The periods are still the same for all positions, but the pre-periods may depend on the third largest heap.
+
+\begin{definition}\label{def:weak}
+A game is \emph{weakly algebraically periodic} if there are integers $t_1,t_2\ge1$ with the following property. For every $M\ge0$ there are integers $p_1,p_2\ge0$ such that (i) and (ii) of Definition~\ref{def:ap} hold for all positions $(a_1,\dots,a_n)$ with $a_1\ge\dots\ge a_n$, $a_1\ge p_1+t_1$ and $a_3\le M$. Here $a_3=0$ if $n\le2$.
+\end{definition}
+
+An algebraically periodic game is weakly algebraically periodic with the same parameters.
+
+\begin{corollary}\label{cor:weak}
+The games \g{54} and \g{145} are weakly algebraically periodic, but not algebraically periodic in the sense of Definition~\ref{def:ap}. One can take $t_1=t_2=D$, $p_2=D(M+3)$ and $p_1=D(D(M+4)+3)$.
+\end{corollary}
+
+\begin{proof}
+Let $a_1\ge p_1+D$ and $a_3\le M$. If $a_2\ge p_2+D$, then we use the second equation of Theorem~\ref{thm:bounded} for $a=a_1-D$ and $b=a_2-D$, which are at least~$D(M+3)$. If $a_2<p_2+D=D(M+4)$, then all heaps except the largest have at most $D(M+4)$ counters. We use the first equation for $a=a_1-D\ge p_1$, with $D(M+4)$ in place of~$M$. The other statement is Theorem~\ref{thm:notap}.
+\end{proof}
+
+The definition would be of little use if every game satisfied it. This is not so.
+
+\begin{proposition}\label{prop:nim}
+Misère Nim is not weakly algebraically periodic.
+\end{proposition}
+
+\begin{proof}
+We use the rule of Bouton~\cite{Bo}. A position of misère Nim with a heap of at least two counters is in $\PP$ if and only if the nim-sum of the heap sizes is~$0$. Let $t\ge1$, and choose $k\ge1$ with $2^k\ge t$. Let $a$ be a multiple of $2^{k+1}$. The nim-sum of $a+2^k$ and $a$ is $2^k$, so the position $(a+2^k,a,2^k)$ is in~$\PP$. Now let $a'=a-t$. The residue of $a'$ modulo $2^{k+1}$ is at least $2^k$. So the binary digit of $a'$ at $2^k$ is $1$, and adding $2^k$ to $a'$ changes also a higher digit. Hence the nim-sum of $a'+2^k$ and $a'$ is not $2^k$, and $(a'+2^k,a',2^k)$ is in~$\NN$. The third heap is $M=2^k$, and $a$ is as large as we like. So $t$ is not a possible value of~$t_2$.
+\end{proof}
+
+Definition~\ref{def:weak} is one natural answer to Problem~3.4 of~\cite{L1}, and there may be others. It is modest in one respect. In an algebraically periodic game every position reduces to one in which all heaps have fewer than $p_1+t_1$ counters. In a weakly algebraically periodic game there is such a bound only for each fixed bound on the third largest heap. The two games are settled by Theorem~\ref{thm:rule}, not by Corollary~\ref{cor:weak}. We do not know which other games are weakly algebraically periodic.
+
+\subsection*{On Open Problem 6.4}
+This problem is quoted in the introduction. The answer depends on the meaning of weak algebraic periodicity, for which \cite{L1} asks for a definition. The word ``slice'' in it means that a few heaps are fixed and that the outcome is considered as a function of two others. For the quaternary games, computations in~\cite{L2} suggested that in every slice there are no exceptions to algebraic periodicity if the pre-period is chosen large enough. The question is if the exceptions in \g{54} and \g{145} are also due to a pre-period that is too small. Our results say the following.
+\begin{itemize}
+\item For the games as a whole the exceptions are genuine. By Theorem~\ref{thm:notap} there are exceptions to Definition~\ref{def:ap} for all periods and pre-periods. The positions~\eqref{eq:inter} are explicit ones, and they are arbitrarily large.
+\item In a single slice they are not. Every slice of these two games is algebraically periodic in the sense of \cite[Definition~4.2]{L2}, which is Definition~\ref{def:ap} for two variable heaps, if the pre-period is large enough. This follows from Corollary~\ref{cor:weak}, where $M$ is the largest fixed heap. So an explicit pre-period depends only on this heap, and the periods $7$ and $9$ are the same for all slices.
+\end{itemize}
+Both are true because the necessary pre-period grows with the third heap. In this respect \g{54} and \g{145} behave as~\cite{L2} suggests for the quaternary games.
+
+\section{Proof of the rule}\label{sec:proof}
+
+\subsection*{Values}
+We give the value $0$ to $\e$, the value $1$ to $\la$, $\lc$ and $\Y$, the value $2$ to $\lb$, and the value $4$ to~$\X$. The value of a position is the nim-sum of the values of its heaps. So it is $0$ if and only if the position is balanced. The positions in (P0), (P2) and (P3) have value~$0$, those in (P$0'$) have value~$1$, those in (P$2'$) have value~$3$, and those in (P1) have value~$5$.
+
+\begin{lemma}\label{lem:value}
+Every move changes the value of the position.
+\end{lemma}
+
+\begin{proof}
+A heap of size $2$ cannot be moved. Consider a heap of size $h\ne2$ whose value is $v\in\{1,2,4\}$. If the whole heap is taken, then $v=1$ becomes~$0$. Otherwise the heap is replaced by two heaps with values in $\{0,1,2,4\}$. If their nim-sum is $v$, then one of them has value $0$ and size~$2$, and the other one has value $v$ and size $h'$ with $h=h'+2+(r-2)$ or $h=h'+2+(r-1)$. So $h'\ne2$ and $h=h'+r$ or $h=h'+r+1$. The value of a heap of size different from $2$ is $4$, $1$ or $2$ if the residue of its size modulo $D$ is in $\{0\}$, $\{1,\dots,r\}$ or $\{r+1,\dots,2r\}$, respectively. If we add $r$ or $r+1$ to a residue in one of these sets, then we get a residue modulo $2r+1$ that is not in the same set. This is a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:shape}
+Let a move divide a heap of size $h$ into two.
+\begin{enumerate}
+\item If the new heaps are $\X_k$ and $\e$, then $h$ is $\Y_k$ or a $\lb$.
+\item If $h=\X_i$ and the new heaps are $\e$ and a heap of value $1$, then the latter is $\Y_{i-1}$, or $i=1$ and it is an~$\la$.
+\item If $h$ is an $\la$, then the new heaps are $\la$'s, $\e$'s and at most one $\lb$.
+\item If the new heaps are $\la$'s and $\e$'s only, then $h$ is not a $\lc$. If moreover $h=\X_i$, then $i\le d+1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If one of the new heaps has size $2$, then the other one has size $h-r$ or $h-r-1$, as in the previous proof. This gives (i), because $kD+r$ is $\Y_k$ and $kD+r+1$ is a~$\lb$. In (ii) the other new heap has size $iD-r$ or $iD-r-1=(i-1)D+r$. The first one is a $\lb$, and the second one is $\Y_{i-1}$ if $i>1$ and an $\la$ if $i=1$.
+
+An $\la$ or $\e$ has at most $r$ counters, or $D+1$ to $D+r-2$ counters. For (iii) note that the sum of the sizes of the new heaps is at most $(D+r-2)-(r-2)=D$. So they have fewer than $D$ counters, and two $\lb$'s would have at least $2r+2>D$.
+
+In (iv) suppose first that both new heaps have at most $r$ counters. Then $h\le3r-1$. This is less than $D+r-1$, the size of the smallest~$\lc$, and less than $2D$, so if $h=\X_i$ then $i=1$. Now suppose that one or both of the new heaps have more than $D$ counters. Subtract $D$ from these. What remains, together with the $r-2$ or $r-1$ counters that are taken, is at least $1+1+(r-2)=r$. It is at most $r+(r-2)+(r-1)=D+r-4\le D$ in the first case and at most $2(r-2)+(r-1)=D+r-6<D$ in the second. So the residue of $h$ modulo $D$ is $0$ or at least $r$, and $h$ is not a~$\lc$. If the residue is $0$, then we are in the first case with $r=4$ and $h=2D$. So $h=\X_2$ and $d+1=2$.
+\end{proof}
+
+\subsection*{No move leads from the list to the list}
+Let $G\to G'$ be a move between two positions that satisfy conditions of Theorem~\ref{thm:rule}. By Lemma~\ref{lem:value} the values of $G$ and $G'$ are two different numbers among $0,1,3,5$. We go through the possibilities. A move replaces a single heap $h$, so the number $n$ of $\X$'s decreases by at most one and increases by at most two.
+
+\emph{Values $0$ and $1$.} If $G$ satisfies (P$0'$), then an $\la$ is moved. By Lemma~\ref{lem:shape}(iii) the new position has only $\la$'s and $\e$'s, and possibly one~$\lb$. If its value is $0$, then there is no $\lb$, and it is not on the list. If $G'$ satisfies (P$0'$), then $G$ has no $\X$, since $n$ is even and at most one. So $G$ is as in (P0). All heaps except $h$ are $\la$'s and $\e$'s, there are no two $\Y$'s, and $q$ is even. Hence $h$ is a~$\lc$. This contradicts Lemma~\ref{lem:shape}(iv).
+
+\emph{Values $1$ and $3$ or $5$.} In (P$0'$) only an $\la$ can be moved, and this does not produce an~$\X$. So $G'$ satisfies (P$0'$), and $G$ has one $\X$, which is moved. Then $G$ has the value $5$ and has no~$\Y$. By (P1) we have $i>d+1$, in contradiction to Lemma~\ref{lem:shape}(iv).
+
+\emph{Values $0$ and $3$.} Since $n=2$ in (P$2'$) and $n$ is even in the other position, $n$ does not change or it changes from $0$ to $2$ or from $2$ to $4$. In the latter cases a heap that is not an $\X$ is replaced by two $\X$'s. This changes the value by $1$ or~$2$, not by~$3$. If $n=2$ in both positions, then one is near and the other is far. So some $\X$ is replaced by another $\X$ and a second heap. The change of the value is the value of this second heap, which is not~$3$.
+
+\emph{Values $3$ and $5$.} If an $\X$ is removed, then the other new heaps must have the value $4\oplus6=2$, so there is a~$\lb$. But there is no $\lb$ in (P1). If an $\X$ is added, then a heap of value $v$ in (P1) is replaced by an $\X$ and a heap of value $v\oplus2$, which is impossible for $v=1$ and for $v=2$ is excluded by (P1). It is also impossible that $\X$ is replaced by two $\X$'s, since this changes the value by~$4$.
+
+\emph{From value $0$ to value $5$.} In $G'$ there is one $\X$ and there are no $\lb$'s and $\lc$'s. If $n=0$ in $G$, then $h$ is replaced by $\X_k$ and a heap whose value is that of $h$ changed by~$1$. As there is no $\lb$, this is a heap $\e$ if $h$ has value~$1$, and there is no such heap if $h$ has value~$2$. By Lemma~\ref{lem:shape}(i) we have $h=\Y_k$. So there is no $\lb$ or $\lc$ in $G$ either, and the $\Y$'s of $G$ are paired. Let $m',s'$ be the numbers $m,s$ for $G'$. If $k$ is one of $m$ and $s$, then $m'$ is the other one, and otherwise $m'=m$, $s'=s\ge k$. In both cases $k\le m'+d$ and $m'\le\max(k,s')+d$. So neither $\X_k$ nor $\Y_{m'}$ dominates in~$G'$.
+
+If $n=2$ in $G$, then one of two near $\X$'s, say $\X_i$, is removed, and $\X_j$ remains. The new heaps have the value $4\oplus5=1$, so by Lemma~\ref{lem:shape}(ii) they are $\e$ and $\Y_{i-1}$, or $\e$ and $\la$ with $i=1$. There is no $\lb$ or $\lc$ in $G$, so $m\le\max(i,s)+d$ and $m\le\max(j,s)+d$ by (P2). We have $j\le i+d$. So $j\le m'+d+1$, and $\X_j$ does not dominate. If $m'=m$, then $m'\le\max(j,s')+d$ because $s'\ge s$. Otherwise $m'=i-1<j+d$. So $\Y_{m'}$ does not dominate.
+
+\emph{From value $5$ to value $0$.} There is no $\lb$ or $\lc$ in~$G$. If $\X_i$ is removed, then again the new heaps are $\e$ and $\Y_{i-1}$, or $\e$ and $\la$ with $i=1$. So there is no $\lb$ or $\lc$ in $G'$, and the $\Y$'s of $G'$ must be paired. If $\X_i$ dominates, then $i>1$ and $i-1>m+d$, and if $\Y_m$ dominates, then $m>\max(i-1,s)+d$. In both cases the $\Y$'s of $G'$ are not paired. If $\X_i$ is not removed, then $n=2$ in $G'$, since replacing $\X_i$ by two $\X$'s changes the value by~$4$. So a heap $h$ of value $1$ is replaced by $\X_k$ and $\e$, and $h=\Y_k$. There is no $\lb$ or $\lc$ in~$G'$. If $\X_i$ dominates, then $i>k+d+1$, and the $\X$'s of $G'$ are far. If $\Y_m$ dominates and $h$ is this heap, then $k=m>i+d$ and the $\X$'s are far as well. If $\Y_m$ dominates and is another heap, then it is still there, and $m>\max(i,s)+d$ shows that the condition in (P2) fails for~$G'$.
+
+\subsection*{Some moves}
+Now we list moves that are always available. We write only what is relevant for the theorem. So we leave out heaps $\e$ and pairs $\la\la$. For instance $0$ means that nothing is left, or two $\la$'s, or two $\e$'s, and $\lb\lb$ means two $\lb$'s.
+
+\begin{lemma}\label{lem:moves}
+The following moves are possible.
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+heap & replaced by & sizes of the new heaps\\
+\midrule
+$\la$ & $0$ & $(1,1)$ if $h=r$; $(r,r)$ if $h>D$; else the heap is taken\\
+$\lb$, $h\ge4r$ & $\lc$ & $(h-r,2)$, or $(h-r-1,2)$ if $h\equiv2r$ modulo $D$\\
+ & $\lb\lb$ & $(r+3,h-D)$\\
+$\lb$, $h<4r$ & $0$ & $r=3$: $4\to(1,1)$, $5\to(1,3)$, $6\to(1,3)$, $11\to(1,8)$;\\
+ & & $r=4$: $5\to(1,1)$, $6\to(1,3)$, $7\to(1,3)$,\\
+ & & $8\to(3,3)$, $14\to(1,10)$, $15\to(1,11)$\\
+ & $\la$ & $r=3$: $4\to(1,2)$, $5\to(1,2)$, $6\to(2,3)$, $11\to(2,8)$;\\
+ & & $r=4$: $5\to(1,2)$, $6\to(1,2)$, $7\to(2,3)$,\\
+ & & $8\to(2,3)$, $14\to(2,10)$, $15\to(2,11)$\\
+$\lc$ & $\lb$ and $\la\lb$ & $(h-r,2)$ and $(h-r,1)$\\
+ & $\lb\lb$ or $\X_i\X_l$ or $\Y_i\Y_l$ & see the proof; the $\X$'s are near, the $\Y$'s are paired\\
+$\X_i$ & $\lb$ and $\la\lb$ & $(h-r,2)$ and $(h-r,1)$\\
+$\X_1$ & $\la$ and $0$ & $(r,2)$ and $(r,3)$\\
+$\X_i$, $i\ge2$ & $\Y_{i-1}$ and $\la\Y_{i-1}$ & $(h-r-1,2)$ and $(h-r-1,3)$\\
+ & $\lb\lb$ & $(2r,h-3r+1)$\\
+ & $\lb\X_j$, $1\le j<i$ & $(jD,h-jD-r+2)$\\
+$\X_2$, $r=4$ & $0$ & $(4,11)$\\
+$\Y_i$ & $\X_i$ and $\la\X_i$ & $(h-r,2)$ and $(h-r,1)$\\
+ & $\lb$ and $\la\lb$ & $(iD-1,2)$ and $(iD-1,3)$\\
+ & $\lb\lb$ & $(r+1,(i-1)D+r+1)$\\
+$\Y_i$, $i\ge d+2$ & $\lc\X_1$ & $(D,(i-1)D+2)$\\
+$\Y_i$, $i\le d+1$ & $0$ & $(1,D+1)$ for $i=1$, and $(10,10)$ for $i=2$, $r=4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+
+\begin{proof}
+In each case one checks that the number of counters taken is $r-2$ or $r-1$, and that the new heaps have the given letters. For this recall that the residues of $\X$, $\lc$, $\Y$, $\lb$ are $0$, $1$ to $r-1$, $r$, and $r+1$ to $2r$. For instance, let $h=kD+j$ with $1\le j\le r-1$ be a~$\lc$. Then $h-r=(k-1)D+(j+r+1)$ is a $\lb$. If $h$ is a $\lb$ and $h\ge4r=D+2r-1$, then the new heap in the second line has the residue $1$ to $r-1$, and it has at least $3r=D+r-1$ counters, so it is a~$\lc$.
+
+It remains to consider $\lc\to\lb\lb$. For $j=r-1$ the new heaps $(r+1,h-D+2)$ are two $\lb$'s. For $j\le r-3$ we have $r=4$, $j=1$ and $k\ge2$, and the new heaps $(8,h-11)$ are two $\lb$'s. For $j=r-2$ we have $k\ge2$. If $k$ is even or $r=4$, then we take $r-2$ counters and divide the other $kD$ into $\X$'s with indices $\lceil k/2\rceil$ and $\lfloor k/2\rfloor$. They are near. If $k$ is odd and $r=3$, then $h=7k+1$ and we take $2$ counters. The rest is divided into two equal heaps of size $7\cdot\frac{k-1}2+3$, which are paired $\Y$'s.
+\end{proof}
+
+By the lemma there are moves from $\la$ to value $0$, from $\lc$ and $\Y$ to value $0$, from $\lb$ to the values $0$ and $1$, and from $\X$ to the values $0,1,2,3$. Together with Lemma~\ref{lem:value} this shows that the values are the nim-values of normal play.
+
+\subsection*{A move into the list}
+Let $G$ be a position that is not on the list and in which there is a move. We have to find a move to a position on the list. We use the following consequences of Lemma~\ref{lem:moves}.
+\begin{itemize}
+\item[(A)] Each $\lc$, $\X$ and $\Y$ can be replaced by $\lb$ or by $\la\lb$. So the parity of $q$ changes, there is a $\lb$ afterwards, and we can choose the parity of~$p$.
+\item[(B)] We can \emph{lower} an $\X_i$, that is, replace it by $\Y_{i-1}$ or $\la\Y_{i-1}$, or by $\la$ or $0$ if $i=1$. Here $q$ does not change, and again we can choose the parity of~$p$.
+\item[(C)] Each $\lb$ can be replaced by both of $0$ and $\la$, or by both of $\lb\lb$ and~$\lc$. So the parity of $q$ changes, and we can choose the parity of~$p$.
+\end{itemize}
+
+\emph{The number $n$ is odd and $n\ge3$.} If $n\ge5$, then we remove an $\X$ by (A) if $q$ is odd and by (B) if $q$ is even, and make $p$ even. This gives (P3). Let $n=3$. If two of the $\X$'s are far, then we remove the third one, by (B) if $q$ is odd and by (A) if $q$ is even, and make $p$ odd. This gives (P$2'$). Now let all three be pairwise near. If $q$ is odd, then we use (A) for one of them and make $p$ even. This gives (P2) with a~$\lb$. If $q$ is even and there is a $\Y$, then we replace it by $\X$ or $\la\X$ and make $p$ even. This gives (P3) with $n=4$. If $q$ is even and there is no $\Y$, then we lower an $\X$ with the smallest index and make $p$ even. At most one $\Y$ arises, with a smaller index than the remaining $\X$'s, and this gives~(P2).
+
+\emph{The number $n$ is even, and if $n=2$ then the $\X$'s are near.} Suppose first that $q$ is odd. If there is a $\Y$ or a $\lc$, then we use (A) for it and make $p$ even. The new position is balanced and has a $\lb$, so it is on the list. If there is no $\Y$ and no $\lc$, then we use (C) for a $\lb$. If we make $p$ even, then the new position is on the list, because $m=0$, unless $n=0$ and there is no $\lb$ or $\lc$ left. In this case the position has only $\la$'s and $\e$'s, and we make $p$ odd instead and get~(P$0'$).
+
+Now let $q$ be even and $p$ odd. If there is a $\Y$, then we replace it by~$\lb\lb$. The new position is balanced and has a $\lb$. If there is no $\Y$ but a $\lc$, then we replace it by $\lb\lb$, by two near $\X$'s or by two paired $\Y$'s. The result is balanced. For $n=0$ it satisfies (P0) or (P2). For $n=2$ it satisfies (P2), since either there is a $\lb$ or $m\le s+d$, or it satisfies~(P3). For $n\ge4$ it satisfies~(P3). If there is no $\Y$ and no $\lc$, then there is an~$\la$, which we replace by~$0$. The result is balanced. For $n\ge2$ it is on the list because $m=0$. For $n=0$ there must be a $\lb$, since otherwise $G$ is as in (P$0'$), and we get~(P0).
+
+Finally let $G$ be balanced. As $G$ is not on the list, we have $n\le2$ and there is no $\lb$ and no $\lc$. Let $n=2$, with $\X_i$, $\X_l$ and $l\le i$. Then $m>\max(l,s)+d$. We replace $\X_i$ by $\Y_{i-1}$, or by $\la$ if $i=1$. So $p$ becomes odd. Since $i-1\le l+d-1\le l$, the heap $\Y_m$ dominates in the new position, and we have~(P1). Let $n=0$. If there is no $\Y$, then there is an $\la$, because there is a move, and we replace it by $0$ and get~(P$0'$). If there is only one $\Y$ and $m>d+1$, then we replace it by $\X_m$, which dominates. This gives~(P1). If there is only one $\Y$ and $m\le d+1$, then we replace it by $0$. Since $p$ is even, the number of $\la$'s is odd, and we get~(P$0'$). If there are at least two $\Y$'s, then they are not paired, so $m>s+d$. We replace $\Y_s$ by $\X_s$. Then $\Y_m$ dominates and we have~(P1).
+
+\emph{We have $n=2$ and the $\X$'s are far.} Let the indices be $l<i$, so that $i>l+d$. If $q$ is odd, then $p$ is even, since (P$2'$) does not hold. We replace $\X_i$ by $\lb\X_l$ and get (P2) with equal $\X$'s and a~$\lb$. Let $q$ be even. If there is a $\Y$ or a $\lc$, then we use (A) for it, and if there is none of these but a $\lb$, then we use (C). We make $p$ odd and get~(P$2'$). If there are only $\X$'s, $\la$'s and $\e$'s, then we lower $\X_l$ and make $p$ odd. Now $i>(l-1)+d+1$. So $\X_i$ dominates and we have~(P1).
+
+\emph{We have $n=1$.} Let the $\X$ be $\X_i$. If $q$ is odd, then we use (A) for $\X_i$ and make $p$ even. If $q$ is even and there is a $\lb$ or a $\lc$, then we lower $\X_i$ and make $p$ even. In both cases we get~(P0). From now on there is no $\lb$ and no~$\lc$.
+
+Let $p$ be even. If $i\ge2$, then we replace $\X_i$ by $\lb\lb$ and get~(P0). Let $i=1$. If there is no $\Y$, then we replace $\X_1$ by $\la$ and get~(P$0'$). If there is a $\Y$ and $m\le d+1$, then we replace $\Y_m$ by $\la\X_m$. The result is balanced, the $\X$'s are near, and the indices of the remaining $\Y$'s are at most $m\le1+d$. This gives~(P2). If $m\ge d+2$, then we replace $\Y_m$ by $\lc\X_1$ and get (P2) with a~$\lc$.
+
+Let $p$ be odd. As $G$ does not satisfy (P1), we have $i\le m+d+1$ and $m\le\max(i,s)+d$. If there is no $\Y$, then $m=0$ and $i\le d+1$. So we can replace $\X_i$ by $0$ and get~(P$0'$). Let there be a~$\Y$, so that $m\ge1$. There are three cases.
+\begin{itemize}
+\item If $m>i+d$, then $m\le s+d$. So $s\ge1$ and the $\Y$'s are paired. We replace $\X_i$ by $\Y_{i-1}$, or by $\la$ if $i=1$. The new index $i-1$ is smaller than $m$, so the $\Y$'s are still paired. The result is balanced and satisfies~(P0).
+\item If $i-d\le m\le i+d$, then we replace $\Y_m$ by $\X_m$. The result is balanced and the $\X$'s are near. The indices of the remaining $\Y$'s are at most $m\le\min(i,m)+d$, and this gives~(P2).
+\item If $m<i-d$, then $m=i-d-1$ and $i\ge2$. We replace $\X_i$ by $\Y_{i-1}$. Since $i-1=m+d$, the $\Y$'s are paired. The result is balanced and satisfies~(P0).
+\end{itemize}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rule}]
+We use induction on the number of counters. If there is no move in $G$, then $G$ consists of heaps $\e$. It is in $\NN$, and it is not on the list. Suppose that there is a move in~$G$. If $G$ is on the list, then no move leads to a position on the list. By induction all moves lead to $\NN$, so $G$ is in~$\PP$. If $G$ is not on the list, then there is a move to a position on the list, which is in $\PP$ by induction. So $G$ is in~$\NN$.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+Theorems~\ref{thm:rule}, \ref{thm:notap} and~\ref{thm:bounded}, the two corollaries and Proposition~\ref{prop:nim} have been checked in Lean~4~\cite{Lean} with the library mathlib~\cite{mathlib}. The source is distributed with this paper. The games are defined there by the octal code, and the outcomes by the recursion for misère play. These definitions, the misère quotient and Definition~\ref{def:ap} are in \texttt{Game.lean}, the rule is in \texttt{Rule.lean}, and Definition~\ref{def:weak} is in \texttt{WeakPeriodicity.lean}. The theorems are as follows, each with a version for \g{54} and one for \g{145}, whose names end in \texttt{\_54} and \texttt{\_145}.
+\begin{center}
+\begin{tabular}{ll}
+Theorem~\ref{thm:rule} & \texttt{outcome}\\
+Corollary~\ref{cor:infinite}, infinite quotient & \texttt{infinite\_misereQuotient}\\
+Theorem~\ref{thm:notap} & \texttt{no\_two\_heap\_reduction}, \texttt{not\_algebraicallyPeriodic}\\
+Theorem~\ref{thm:bounded} & \texttt{one\_heap\_bounded}, \texttt{two\_heaps\_bounded}\\
+Corollary~\ref{cor:weak} & \texttt{weaklyAlgebraicallyPeriodic}, \texttt{hasReductionsUpTo}\\
+Proposition~\ref{prop:nim} & \texttt{not\_weaklyAlgebraicallyPeriodic\_nim}
+\end{tabular}
+\end{center}
+The second statement of Corollary~\ref{cor:infinite} is \texttt{X\_not\_equiv} in \texttt{Consequences.lean}. The proofs use the three standard axioms of Lean (\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}), and no result from the literature is assumed. Bouton's rule is proved there as well. The Lean proof of the rule uses the same moves as Section~\ref{sec:proof}, but its cases are organized differently. The remark that the value of a position is its nim-value in normal play, and the remark after Theorem~\ref{thm:bounded} that $a,b\ge M+3D$ is enough, are not formalized. Nothing else depends on them.
+
+\section*{Note on AI assistance}
+AI systems (OpenAI Codex and Anthropic Claude) found the rule and the proofs, wrote the Lean formalization, searched the literature and wrote this paper. The rule was found by looking at computed outcomes of small positions. No person has checked the arguments. The literature search, on 22 December 2026, was not exhaustive.
+
+\begin{thebibliography}{99}\raggedright
+\bibitem{Al} D. T. Allemang, \emph{Machine computation with finite games}, M.Sc. thesis, University of Cambridge, 1984, \url{http://www.miseregames.org/allemang/}.
+\bibitem{Al2} D. T. Allemang, Generalized genus sequences for misère octal games, \emph{Internat. J. Game Theory} 30 (2002), 539--556.
+\bibitem{Bo} C. L. Bouton, Nim, a game with a complete mathematical theory, \emph{Ann. of Math. (2)} 3 (1901/02), 35--39.
+\bibitem{Bu} J. Budnitz, \emph{Algebraic periodicity and infinite quotients in misère octal games}, 13 December 2026, \url{https://github.com/budnitzjacob-design/portfolio/blob/815ed90e/manuscripts/octal-game-fa-insolubility.pdf}.
+\bibitem{D1} C. Davis, \emph{Plambeck--Siegel infinite quotient conjecture for 0.3312}, 2026, \url{https://itsdavis.com/solved-conjectures/results/plambeck-siegel-03312/}.
+\bibitem{D2} C. Davis, \emph{Liang's slice-period conjecture}, 2026, \url{https://itsdavis.com/solved-conjectures/results/liang-slice-period/}.
+\bibitem{D3} C. Davis, \emph{Liang's 0.3123 slice problem}, 2026, \url{https://itsdavis.com/solved-conjectures/results/liang-03123-slice/}.
+\bibitem{D4} C. Davis, \emph{Misère domination game}, with the supplement \emph{Octal 0.337 is not algebraically periodic in Liang's sense}, November 2026, \url{https://itsdavis.com/solved-conjectures/results/misere-domination-game/}.
+\bibitem{L1} K. Liang, A finite automaton approach to combinatorial games, \href{https://arxiv.org/abs/2608.13273}{arXiv:2608.13273} (2026).
+\bibitem{L2} K. Liang, Quaternary games with infinite misère quotients, \href{https://arxiv.org/abs/2611.29198v3}{arXiv:2611.29198v3} (2026).
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381.
+\bibitem{Lean} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635.
+\bibitem{Pl} T. E. Plambeck, Taming the wild in impartial combinatorial games, \emph{Integers} 5 (2005), no.~1, G5.
+\bibitem{PS} T. E. Plambeck and A. N. Siegel, Misère quotients for impartial games, \emph{J. Combin. Theory Ser. A} 115 (2008), 593--622, \href{https://arxiv.org/abs/math/0609825}{arXiv:math/0609825}.
+\bibitem{Si} A. N. Siegel, Misère games and misère quotients, in \emph{Games of No Chance 5}, Math. Sci. Res. Inst. Publ. 70, Cambridge Univ. Press, 2019, 169--206. In \href{https://arxiv.org/abs/math/0612616}{arXiv:math/0612616} the open problems are on p.~28.
+\bibitem{W} M. Weimerskirch, An algorithm for computing indistinguishability quotients in misère impartial combinatorial games, in \emph{Games of No Chance 4}, Math. Sci. Res. Inst. Publ. 63, Cambridge Univ. Press, 2015, 267--278.
+\end{thebibliography}
+\end{document}

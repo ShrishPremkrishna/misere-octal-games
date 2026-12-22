@@ -1,0 +1,54 @@
+Misere.outcome_54 (G : Position) : IsP g54 G ↔ Losing 3 G
+'Misere.outcome_54' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.outcome_145 (G : Position) : IsP g145 G ↔ Losing 4 G
+'Misere.outcome_145' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.infinite_misereQuotient_54 : Infinite (MisereQuotient g54)
+'Misere.infinite_misereQuotient_54' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.infinite_misereQuotient_145 : Infinite (MisereQuotient g145)
+'Misere.infinite_misereQuotient_145' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.not_algebraicallyPeriodic_54 : ¬AlgebraicallyPeriodic g54
+'Misere.not_algebraicallyPeriodic_54' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.not_algebraicallyPeriodic_145 : ¬AlgebraicallyPeriodic g145
+'Misere.not_algebraicallyPeriodic_145' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.no_two_heap_reduction_54 (N t : ℕ) (ht : 0 < t) :
+  ∃ a b T,
+    N ≤ b ∧
+      b ≤ a ∧
+        t < b ∧
+          (∀ x ∈ T, ↑x ≤ b) ∧
+            Multiset.card T ≤ 2 ∧ ¬(IsP g54 (heap a + heap b + T) ↔ IsP g54 (heap (a - t) + heap (b - t) + T))
+'Misere.no_two_heap_reduction_54' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.no_two_heap_reduction_145 (N t : ℕ) (ht : 0 < t) :
+  ∃ a b T,
+    N ≤ b ∧
+      b ≤ a ∧
+        t < b ∧
+          (∀ x ∈ T, ↑x ≤ b) ∧
+            Multiset.card T ≤ 2 ∧ ¬(IsP g145 (heap a + heap b + T) ↔ IsP g145 (heap (a - t) + heap (b - t) + T))
+'Misere.no_two_heap_reduction_145' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.one_heap_bounded_54 (M a : ℕ) (T : Position) (hT : ∀ x ∈ T, ↑x ≤ M) (ha : 7 * (M + 3) ≤ a) :
+  IsP g54 (heap a + T) ↔ IsP g54 (heap (a + 7) + T)
+'Misere.one_heap_bounded_54' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.one_heap_bounded_145 (M a : ℕ) (T : Position) (hT : ∀ x ∈ T, ↑x ≤ M) (ha : 9 * (M + 3) ≤ a) :
+  IsP g145 (heap a + T) ↔ IsP g145 (heap (a + 9) + T)
+'Misere.one_heap_bounded_145' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.two_heaps_bounded_54 (M a b : ℕ) (T : Position) (hT : ∀ x ∈ T, ↑x ≤ M) (ha : 7 * (M + 3) ≤ a)
+  (hb : 7 * (M + 3) ≤ b) : IsP g54 (heap a + heap b + T) ↔ IsP g54 (heap (a + 7) + heap (b + 7) + T)
+'Misere.two_heaps_bounded_54' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.two_heaps_bounded_145 (M a b : ℕ) (T : Position) (hT : ∀ x ∈ T, ↑x ≤ M) (ha : 9 * (M + 3) ≤ a)
+  (hb : 9 * (M + 3) ≤ b) : IsP g145 (heap a + heap b + T) ↔ IsP g145 (heap (a + 9) + heap (b + 9) + T)
+'Misere.two_heaps_bounded_145' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.hasReductionsUpTo_54 (M : ℕ) : HasReductionsUpTo (IsP g54) M (7 * (7 * (M + 4) + 3)) 7 (7 * (M + 3)) 7
+'Misere.hasReductionsUpTo_54' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.hasReductionsUpTo_145 (M : ℕ) : HasReductionsUpTo (IsP g145) M (9 * (9 * (M + 4) + 3)) 9 (9 * (M + 3)) 9
+'Misere.hasReductionsUpTo_145' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.weaklyAlgebraicallyPeriodic_54 : WeaklyAlgebraicallyPeriodic (IsP g54)
+'Misere.weaklyAlgebraicallyPeriodic_54' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.weaklyAlgebraicallyPeriodic_145 : WeaklyAlgebraicallyPeriodic (IsP g145)
+'Misere.weaklyAlgebraicallyPeriodic_145' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.AlgebraicallyPeriodic.weakly {c : Code} (h : AlgebraicallyPeriodic c) : WeaklyAlgebraicallyPeriodic (IsP c)
+'Misere.AlgebraicallyPeriodic.weakly' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.nimIsP_iff (G : Position) : NimIsP G ↔ NimRule G
+'Misere.nimIsP_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Misere.not_weaklyAlgebraicallyPeriodic_nim : ¬WeaklyAlgebraicallyPeriodic NimIsP
+'Misere.not_weaklyAlgebraicallyPeriodic_nim' depends on axioms: [propext, Classical.choice, Quot.sound]
